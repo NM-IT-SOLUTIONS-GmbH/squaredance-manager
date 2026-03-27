@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Square Dance Manager</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;font-size:15px;color:#1a1a1a;line-height:1.6;background:#f5f5f3}
+.header{background:#fff;border-bottom:1px solid #e0e0dc;padding:0.75rem 1.25rem;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:50;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+.header h1{font-size:17px;font-weight:600}
+.badge{font-size:11px;padding:3px 9px;border-radius:6px;background:#dbeafe;color:#1e40af}
+.badge-warn{font-size:11px;padding:3px 9px;border-radius:6px;background:#fef3c7;color:#92400e}
+.nav{display:flex;gap:2px;padding:0.6rem 1rem;border-bottom:1px solid #e0e0dc;overflow-x:auto;background:#fff}
+.nav button{font-size:13px;padding:6px 13px;border-radius:7px;border:1px solid transparent;background:transparent;color:#666;cursor:pointer;white-space:nowrap}
+.nav button.active{background:#f0f0ec;border-color:#d0d0cc;color:#1a1a1a;font-weight:500}
+.nav button:hover:not(.active){background:#f5f5f3}
+.content{padding:1.25rem;max-width:1000px;margin:0 auto}
+.section-title{font-size:15px;font-weight:600;margin-bottom:1rem}
+.card{background:#fff;border:1px solid #e0e0dc;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem}
+.metric-card{background:#f5f5f3;border-radius:8px;padding:0.875rem 1rem}
+.metric-label{font-size:12px;color:#666;margin-bottom:4px}
+.metric-value{font-size:22px;font-weight:600}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1rem}
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th{text-align:left;padding:8px 10px;color:#666;border-bottom:1px solid #e0e0dc;font-weight:500}
+.table td{padding:8px 10px;border-bottom:1px solid #e0e0dc;vertical-align:middle}
+.table tr:last-child td{border-bottom:none}
+.table tr:hover td{background:#fafaf8}
+.chip-m{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:12px;border:1px solid #93c5fd;background:#dbeafe;color:#1e3a8a;margin:2px}
+.chip-f{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:12px;border:1px solid #f9a8d4;background:#fce7f3;color:#831843;margin:2px}
+.chip-b{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:12px;border:1px solid #d1d5db;background:#f3f4f6;color:#374151;margin:2px}
+.chip-sit{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:12px;border:1px solid #fbbf24;background:#fef3c7;color:#92400e;margin:2px}
+.av-m{background:#bfdbfe;color:#1e3a8a}
+.av-f{background:#fbcfe8;color:#831843}
+.av-b{background:#e5e7eb;color:#374151}
+.sq-h-0{background:#dbeafe;color:#1e3a8a}
+.sq-h-1{background:#d1fae5;color:#064e3b}
+.sq-h-2{background:#ede9fe;color:#3730a3}
+.sq-h-3{background:#fef3c7;color:#92400e}
+.square-card{border:1px solid #e0e0dc;border-radius:12px;overflow:hidden;margin-bottom:1rem}
+.square-header{padding:10px 14px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.square-body{padding:12px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.pair-row{display:flex;gap:8px;align-items:center}
+.pair-label{font-size:11px;color:#888;width:50px;flex-shrink:0}
+.slot-m{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:8px;flex:1;font-size:13px;background:#dbeafe}
+.slot-f{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:8px;flex:1;font-size:13px;background:#fce7f3}
+.slot-m-hl{background:#93c5fd;border:2px solid #1d4ed8}
+.slot-f-hl{background:#f9a8d4;border:2px solid #9d174d}
+.avatar{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.btn{padding:8px 16px;border-radius:8px;border:1px solid #d1d5db;background:#fff;color:#1a1a1a;cursor:pointer;font-size:13px;font-family:inherit}
+.btn:hover{background:#f5f5f3}
+.btn:disabled{opacity:0.4;cursor:not-allowed}
+.btn-primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.btn-primary:hover:not(:disabled){background:#1e40af}
+.btn-success{background:#15803d;border-color:#15803d;color:#fff}
+.btn-success:hover{background:#166534}
+.btn-danger{background:#fff;border-color:#fca5a5;color:#b91c1c}
+.btn-danger:hover{background:#fef2f2}
+.btn-warn{background:#fef3c7;border-color:#fbbf24;color:#92400e}
+.btn-warn:hover{background:#fde68a}
+.btn-warn-active{background:#d97706;border-color:#d97706;color:#fff}
+.btn-warn-active:hover{background:#b45309}
+.input{padding:8px 12px;border-radius:8px;border:1px solid #d1d5db;background:#fff;color:#1a1a1a;font-size:13px;width:100%;font-family:inherit}
+.input:focus{outline:none;border-color:#93c5fd;box-shadow:0 0 0 3px rgba(59,130,246,0.1)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px}
+.tag-ok{background:#d1fae5;color:#065f46}
+.tag-m{background:#dbeafe;color:#1e3a8a}
+.tag-f{background:#fce7f3;color:#831843}
+.tag-b{background:#f3f4f6;color:#374151}
+.tag-muted{background:#f3f4f6;color:#6b7280}
+.tag-warn{background:#fef3c7;color:#92400e}
+.tag-err{background:#fef2f2;color:#b91c1c}
+.progress-bar{height:6px;border-radius:3px;background:#e5e7eb;overflow:hidden;margin-top:4px}
+.progress-fill{height:100%;border-radius:3px}
+.alert{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:1rem}
+.alert-info{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd}
+.alert-warn{background:#fef3c7;color:#92400e;border:1px solid #fbbf24}
+.alert-success{background:#d1fae5;color:#065f46;border:1px solid #6ee7b7}
+.alert-err{background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5}
+.history-round{border:1px solid #e0e0dc;border-radius:8px;margin-bottom:8px;overflow:hidden}
+.history-head{padding:10px 14px;background:#f5f5f3;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:13px;user-select:none}
+.history-head:hover{background:#eeeeea}
+.history-body{padding:12px 14px;display:none;background:#fff}
+.stat-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #f0f0ec;font-size:13px}
+.stat-row:last-child{border-bottom:none}
+/* Live */
+.live-display{background:#f5f5f3;border-radius:12px;padding:1.25rem}
+.live-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.live-square{border-radius:12px;overflow:hidden;border:1px solid #e0e0dc;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.live-sq-body{padding:10px 12px;background:#fff;display:flex;flex-direction:column;gap:4px}
+.live-pair{display:flex;gap:6px;margin-bottom:4px}
+.ldm{flex:1;padding:8px 10px;border-radius:8px;background:#dbeafe;border:1px solid #93c5fd;font-size:13px;display:flex;align-items:center;gap:7px;color:#1e3a8a;font-weight:500}
+.ldf{flex:1;padding:8px 10px;border-radius:8px;background:#fce7f3;border:1px solid #f9a8d4;font-size:13px;display:flex;align-items:center;gap:7px;color:#831843;font-weight:500}
+.dot-m{width:9px;height:9px;border-radius:50%;background:#3b82f6;flex-shrink:0}
+.dot-f{width:9px;height:9px;border-radius:50%;background:#ec4899;flex-shrink:0}
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:200}
+.modal-box{background:#fff;border-radius:14px;border:1px solid #e0e0dc;padding:1.5rem;width:380px;max-width:95vw;box-shadow:0 8px 32px rgba(0,0,0,0.12)}
+.gbtn{flex:1;padding:9px 6px;border-radius:8px;border:1px solid #d1d5db;background:#fff;color:#666;cursor:pointer;font-size:13px;text-align:center;font-family:inherit}
+.gbtn:hover{background:#f5f5f3}
+.gbtn.sel-m{background:#dbeafe;border-color:#93c5fd;color:#1e3a8a;font-weight:600}
+.gbtn.sel-f{background:#fce7f3;border-color:#f9a8d4;color:#831843;font-weight:600}
+.gbtn.sel-b{background:#f3f4f6;border-color:#9ca3af;color:#1a1a1a;font-weight:600}
+/* Dancer view */
+.dancer-hero{background:#fff;border:1px solid #e0e0dc;border-radius:12px;padding:1.5rem;text-align:center;margin-bottom:1rem}
+.big-av{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;margin:0 auto 0.75rem}
+.my-square-card{border-radius:12px;overflow:hidden;margin-bottom:1rem;border:2px solid #93c5fd}
+.skip-box{border:1px solid #fbbf24;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem;background:#fffbeb}
+/* Login */
+.login-outer{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 65px);flex-direction:column;gap:1rem;padding:1rem}
+.role-pick{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:1rem 0}
+.role-card{padding:1.25rem 1.5rem;border-radius:12px;border:1px solid #e0e0dc;cursor:pointer;text-align:center;min-width:130px;background:#fff}
+.role-card:hover{background:#f5f5f3;border-color:#c0c0bc}
+.role-card.sel{border:2px solid #1d4ed8;background:#dbeafe}
+.dancer-select-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;max-height:260px;overflow-y:auto;margin:1rem 0;padding:2px}
+.dancer-pick-btn{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid #e0e0dc;cursor:pointer;font-size:13px;background:#fff;font-family:inherit;width:100%;text-align:left}
+.dancer-pick-btn:hover{background:#f5f5f3}
+.dancer-pick-btn.sel{border-color:#1d4ed8;background:#dbeafe;color:#1e3a8a}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+<!-- LOGIN -->
+<div id="login-page">
+  <div class="header">
+    <div class="avatar av-m" style="width:34px;height:34px;font-size:14px;font-weight:700">SD</div>
+    <h1>Square Dance Manager</h1>
+  </div>
+  <div class="login-outer">
+    <div class="card" style="width:440px;max-width:98vw">
+      <div style="font-size:19px;font-weight:700;margin-bottom:4px;text-align:center">Willkommen!</div>
+      <div style="font-size:13px;color:#666;text-align:center;margin-bottom:1.25rem">Bitte Rolle wählen</div>
+      <div class="role-pick">
+        <div class="role-card" id="role-admin" onclick="pickRole('admin')">
+          <div style="font-size:26px;margin-bottom:6px">🛠️</div>
+          <div style="font-weight:600">Admin</div>
+          <div style="font-size:11px;color:#666">Verwaltung</div>
+        </div>
+        <div class="role-card" id="role-dancer" onclick="pickRole('dancer')">
+          <div style="font-size:26px;margin-bottom:6px">💃</div>
+          <div style="font-weight:600">Tänzer</div>
+          <div style="font-size:11px;color:#666">Meine Runde</div>
+        </div>
+      </div>
+      <div id="login-admin-fields" style="display:none">
+        <div style="margin-bottom:0.75rem"><label style="font-size:12px;color:#666;display:block;margin-bottom:4px">Benutzername</label><input class="input" id="adm-user" value="admin"></div>
+        <div style="margin-bottom:0.75rem"><label style="font-size:12px;color:#666;display:block;margin-bottom:4px">Passwort</label><input class="input" id="adm-pass" type="password" value="dance123"></div>
+        <div style="font-size:12px;color:#888;margin-bottom:10px">Demo: admin / dance123</div>
+        <button class="btn btn-primary" style="width:100%" onclick="doAdminLogin()">Als Admin anmelden</button>
+      </div>
+      <div id="login-dancer-fields" style="display:none">
+        <div style="font-size:13px;color:#666;margin-bottom:6px">Wähle deinen Namen:</div>
+        <input class="input" id="dancer-search" placeholder="Namen suchen..." oninput="filterDancerPicks()">
+        <div class="dancer-select-grid" id="dancer-pick-grid"></div>
+        <div style="margin-top:0.75rem"><label style="font-size:12px;color:#666;display:block;margin-bottom:4px">PIN (4 Ziffern)</label>
+          <input class="input" id="dancer-pin" type="password" placeholder="1234" maxlength="4"></div>
+        <div style="font-size:12px;color:#888;margin:6px 0 10px">Demo-PIN: 1234 (für alle Tänzer)</div>
+        <button class="btn btn-primary" style="width:100%" onclick="doDancerLogin()">Als Tänzer anmelden</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin-page" style="display:none">
+  <div class="header">
+    <div class="avatar av-m" style="width:32px;height:32px;font-size:13px;font-weight:700">SD</div>
+    <h1>Square Dance Manager</h1>
+    <span class="badge" id="round-badge">Runde 0</span>
+    <span id="err-badge" style="display:none" class="badge-warn">⚠ Kein Square möglich</span>
+    <span style="margin-left:auto;font-size:12px;color:#666">Admin</span>
+    <button class="btn" style="font-size:12px;padding:5px 11px" onclick="doLogout()">Abmelden</button>
+  </div>
+  <div class="nav">
+    <button onclick="showTab('dashboard')" id="tab-dashboard" class="active">Dashboard</button>
+    <button onclick="showTab('dancers')" id="tab-dancers">Tänzer</button>
+    <button onclick="showTab('attendance')" id="tab-attendance">Anwesenheit</button>
+    <button onclick="showTab('round')" id="tab-round">Runde generieren</button>
+    <button onclick="showTab('live')" id="tab-live">Live-Anzeige</button>
+    <button onclick="showTab('history')" id="tab-history">Historie</button>
+    <button onclick="showTab('stats')" id="tab-stats">Statistik</button>
+  </div>
+  <div class="content" id="admin-content"></div>
+</div>
+
+<!-- TÄNZER -->
+<div id="dancer-page" style="display:none">
+  <div class="header">
+    <div class="avatar" id="dancer-av" style="width:32px;height:32px;font-size:12px;font-weight:700">?</div>
+    <h1 id="dancer-header-name">Tänzer</h1>
+    <span class="badge" id="dancer-round-badge">Runde 0</span>
+    <button style="margin-left:auto" class="btn" onclick="doLogout()">Abmelden</button>
+  </div>
+  <div class="content" id="dancer-content"></div>
+</div>
+
+<div id="modal" style="display:none"></div>
+
+<script>
+/* ══ STATE ══════════════════════════════════════════════════════════════ */
+const S={dancers:[],rounds:[],currentRound:null,preview:null,currentUser:null};
+
+function initDancers(){
+  for(let i=1;i<=15;i++)
+    S.dancers.push({id:i,name:'Tänzer '+i,gender:'M',present:true,sitCount:0,partners:{},squareMates:{},skipNext:false});
+  for(let i=1;i<=15;i++)
+    S.dancers.push({id:15+i,name:'Tänzerin '+i,gender:'F',present:true,sitCount:0,partners:{},squareMates:{},skipNext:false});
+}
+initDancers();
+
+/* ══ HELPERS ════════════════════════════════════════════════════════════ */
+function dancer(id){return S.dancers.find(d=>d.id===id);}
+function present(){return S.dancers.filter(d=>d.present);}
+function initials(n){const p=n.trim().split(' ');return(p.length>1?p[0][0]+p[p.length-1][0]:n.substring(0,2)).toUpperCase();}
+function avCls(g){return g==='M'?'av-m':g==='F'?'av-f':'av-b';}
+function gTag(g){return g==='M'?'<span class="tag tag-m">Herr</span>':g==='F'?'<span class="tag tag-f">Dame</span>':'<span class="tag tag-b">Flex</span>';}
+function chipCls(g){return g==='M'?'chip-m':g==='F'?'chip-f':'chip-b';}
+const SQBG=['#dbeafe','#d1fae5','#ede9fe','#fef3c7'];
+const SQTC=['#1e3a8a','#064e3b','#3730a3','#92400e'];
+const SQHCLS=['sq-h-0','sq-h-1','sq-h-2','sq-h-3'];
+
+function maxSquares(){
+  const p=S.dancers.filter(d=>d.present&&!d.skipNext);
+  const mC=p.filter(d=>d.gender==='M'||d.gender==='B').length;
+  const fC=p.filter(d=>d.gender==='F'||d.gender==='B').length;
+  return Math.min(Math.floor(mC/4),Math.floor(fC/4));
+}
+function maxSquaresAll(){
+  const p=present();
+  const mC=p.filter(d=>d.gender==='M'||d.gender==='B').length;
+  const fC=p.filter(d=>d.gender==='F'||d.gender==='B').length;
+  return Math.min(Math.floor(mC/4),Math.floor(fC/4));
+}
+
+/* ══ AUTH ═══════════════════════════════════════════════════════════════ */
+let _pickedRole=null,_pickedDancerId=null;
+
+function pickRole(r){
+  _pickedRole=r;_pickedDancerId=null;
+  ['admin','dancer'].forEach(x=>document.getElementById('role-'+x).classList.remove('sel'));
+  document.getElementById('login-admin-fields').style.display='none';
+  document.getElementById('login-dancer-fields').style.display='none';
+  document.getElementById('role-'+r).classList.add('sel');
+  if(r==='admin') document.getElementById('login-admin-fields').style.display='block';
+  else{document.getElementById('login-dancer-fields').style.display='block';renderDancerPicks();}
+}
+function renderDancerPicks(filter=''){
+  const grid=document.getElementById('dancer-pick-grid');if(!grid)return;
+  const fl=filter.toLowerCase();
+  const list=S.dancers.filter(d=>!filter||d.name.toLowerCase().includes(fl));
+  grid.innerHTML=list.map(d=>`<button class="dancer-pick-btn ${_pickedDancerId===d.id?'sel':''}" onclick="pickDancer(${d.id})">
+    <div class="avatar ${avCls(d.gender)}" style="width:24px;height:24px;font-size:9px;font-weight:700">${initials(d.name)}</div>
+    <span>${d.name}</span></button>`).join('');
+}
+function filterDancerPicks(){renderDancerPicks(document.getElementById('dancer-search').value);}
+function pickDancer(id){_pickedDancerId=id;renderDancerPicks(document.getElementById('dancer-search')?.value||'');}
+
+function doAdminLogin(){
+  if(document.getElementById('adm-user').value==='admin'&&document.getElementById('adm-pass').value==='dance123'){
+    S.currentUser={type:'admin'};
+    document.getElementById('login-page').style.display='none';
+    document.getElementById('admin-page').style.display='block';
+    showTab('dashboard');
+  }else alert('Falsche Zugangsdaten. Demo: admin / dance123');
+}
+function doDancerLogin(){
+  if(!_pickedDancerId){alert('Bitte einen Tänzer auswählen.');return;}
+  if(document.getElementById('dancer-pin').value!=='1234'){alert('Falscher PIN. Demo-PIN: 1234');return;}
+  S.currentUser={type:'dancer',id:_pickedDancerId};
+  const d=dancer(_pickedDancerId);
+  document.getElementById('login-page').style.display='none';
+  document.getElementById('dancer-page').style.display='block';
+  const av=document.getElementById('dancer-av');
+  av.className='avatar '+(d.gender==='M'?'av-m':d.gender==='F'?'av-f':'av-b');
+  av.style.cssText='width:32px;height:32px;font-size:12px;font-weight:700';
+  av.textContent=initials(d.name);
+  document.getElementById('dancer-header-name').textContent=d.name;
+  document.getElementById('dancer-round-badge').textContent='Runde '+S.rounds.length;
+  renderDancerView();
+}
+function doLogout(){
+  S.currentUser=null;_pickedDancerId=null;_pickedRole=null;
+  ['admin-page','dancer-page'].forEach(x=>document.getElementById(x).style.display='none');
+  document.getElementById('login-page').style.display='block';
+  ['login-admin-fields','login-dancer-fields'].forEach(x=>document.getElementById(x).style.display='none');
+  ['admin','dancer'].forEach(x=>document.getElementById('role-'+x).classList.remove('sel'));
+}
+
+/* ══ TABS ═══════════════════════════════════════════════════════════════ */
+function showTab(t){
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  const tb=document.getElementById('tab-'+t);if(tb)tb.classList.add('active');
+  const c=document.getElementById('admin-content');
+  const map={dashboard:renderDashboard,dancers:renderDancers,attendance:renderAttendance,
+             round:renderRoundGen,live:renderLive,history:renderHistory,stats:renderStats};
+  c.innerHTML=map[t]?map[t]():'';
+  if(t==='history')bindHistory();
+  updateErrBadge();
+}
+function updateErrBadge(){
+  const b=document.getElementById('err-badge');
+  if(b)b.style.display=maxSquares()===0&&present().length>0?'inline':'none';
+}
+
+/* ══ MATCHING-ALGORITHMUS ═══════════════════════════════════════════════
+  Jeder Square = 4 Tanzpaare = je 1 Herr + 1 Dame.
+  1. Aussetzen: Tänzer mit skipNext=true werden ausgeschlossen.
+     Überschuss-Herren/-Damen setzen algorithmisch aus (nach sitCount).
+  2. Paar-Bildung: Greedy nach Affinität (partner*3 + squareMate-Score).
+  3. Square-Bildung: 4 Paare mit minimaler gemeinsamer Vergangenheit.
+  4. Rückgabe: squares = Array<Array<[mId,fId]>> (nur IDs!)
+═══════════════════════════════════════════════════════════════════════ */
+function generateRound(){
+  const sq=maxSquares();
+  if(sq===0)return null;
+  const pool=S.dancers.filter(d=>d.present&&!d.skipNext);
+  const mAll=pool.filter(d=>d.gender==='M'||d.gender==='B');
+  const fAll=pool.filter(d=>d.gender==='F'||d.gender==='B');
+  const sortFn=(a,b)=>a.sitCount!==b.sitCount?a.sitCount-b.sitCount:Math.random()-0.5;
+  const mSorted=[...mAll].sort(sortFn);
+  const fSorted=[...fAll].sort(sortFn);
+  const needed=sq*4;
+  const voluntarySitting=S.dancers.filter(d=>d.present&&d.skipNext).map(d=>d.id);
+  const algoSitM=mSorted.slice(needed).map(d=>d.id);
+  const algoSitF=fSorted.slice(needed).map(d=>d.id);
+  const sittingIds=[...voluntarySitting,...algoSitM,...algoSitF];
+  let poolM=mSorted.slice(0,needed).map(d=>d.id);
+  let poolF=fSorted.slice(0,needed).map(d=>d.id);
+
+  function aff(mId,fId){const m=dancer(mId);return(m.partners[fId]||0)*3+(m.squareMates[fId]||0);}
+  function totalAff(mId,fIds){return fIds.reduce((s,fId)=>s+aff(mId,fId),0);}
+
+  const pairs=[];let remM=[...poolM],remF=[...poolF];
+  while(remM.length>0&&remF.length>0){
+    let bestM=remM[0],bestMSc=Infinity;
+    for(const mId of remM){const sc=totalAff(mId,remF);if(sc<bestMSc){bestMSc=sc;bestM=mId;}}
+    let bestF=remF[0],bestFSc=Infinity;
+    for(const fId of remF){const sc=aff(bestM,fId);if(sc<bestFSc){bestFSc=sc;bestF=fId;}}
+    pairs.push([bestM,bestF]);
+    remM=remM.filter(x=>x!==bestM);remF=remF.filter(x=>x!==bestF);
+  }
+
+  function groupAff(pair,squad){
+    if(!squad.length)return 0;
+    const[nm,nf]=pair;let total=0;
+    for(const[em,ef]of squad){
+      const dm=dancer(nm),df=dancer(nf);
+      total+=(dm.squareMates[em]||0)+(dm.squareMates[ef]||0);
+      total+=(df.squareMates[em]||0)+(df.squareMates[ef]||0);
+    }
+    return total/squad.length;
+  }
+  let remPairs=[...pairs];const squares=[];
+  while(remPairs.length>=4){
+    const squad=[];
+    const start=remPairs.reduce((best,p)=>{
+      const ps=Object.values(dancer(p[0]).squareMates).reduce((a,b)=>a+b,0);
+      const bs=Object.values(dancer(best[0]).squareMates).reduce((a,b)=>a+b,0);
+      return ps<bs?p:best;
+    },remPairs[0]);
+    squad.push(start);remPairs=remPairs.filter(p=>p!==start);
+    while(squad.length<4&&remPairs.length>0){
+      let bestP=remPairs[0],bestSc=Infinity;
+      for(const p of remPairs){const sc=groupAff(p,squad);if(sc<bestSc){bestSc=sc;bestP=p;}}
+      squad.push(bestP);remPairs=remPairs.filter(p=>p!==bestP);
+    }
+    squares.push(squad);
+  }
+  return{squares,sitting:sittingIds,active:squares.flat().flat()};
+}
+
+function confirmRound(res){
+  const num=S.rounds.length+1;
+  res.squares.forEach(sq=>{
+    const allIds=sq.flat();
+    allIds.forEach(id=>{allIds.forEach(mate=>{if(mate!==id){const d=dancer(id);d.squareMates[mate]=(d.squareMates[mate]||0)+1;}});});
+    sq.forEach(([mId,fId])=>{dancer(mId).partners[fId]=(dancer(mId).partners[fId]||0)+1;dancer(fId).partners[mId]=(dancer(fId).partners[mId]||0)+1;});
+  });
+  res.sitting.forEach(id=>{const d=dancer(id);if(d)d.sitCount++;});
+  S.dancers.forEach(d=>{d.skipNext=false;});
+  const round={num,squares:res.squares,sitting:res.sitting,active:res.active,
+    time:new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})};
+  S.rounds.push(round);S.currentRound=round;S.preview=null;
+  document.getElementById('round-badge').textContent='Runde '+num;
+  const db=document.getElementById('dancer-round-badge');if(db)db.textContent='Runde '+num;
+  updateErrBadge();
+}
+
+/* ══ RENDER SQUARES ═════════════════════════════════════════════════════ */
+function renderSquareCards(squares,sitting,label,highlightId){
+  let html=`<div class="section-title" style="margin-top:1.25rem">${label}</div>`;
+  squares.forEach((sq,i)=>{
+    html+=`<div class="square-card"><div class="square-header ${SQHCLS[i%4]}"><span>Square ${i+1}</span><span style="font-size:11px;opacity:0.8">4 Paare</span></div><div class="square-body">`;
+    sq.forEach(([mId,fId],pi)=>{
+      const m=dancer(mId),f=dancer(fId);
+      const mHl=highlightId&&mId===highlightId?' slot-m-hl':'';
+      const fHl=highlightId&&fId===highlightId?' slot-f-hl':'';
+      html+=`<div class="pair-row"><div class="pair-label">Paar ${pi+1}</div>
+        <div class="slot-m${mHl}"><div class="avatar av-m">${m?initials(m.name):'?'}</div>
+          <div><div style="font-size:13px;color:#1e3a8a">${m?m.name:'?'}</div><div style="font-size:10px;color:#3b82f6">Herr</div></div></div>
+        <div style="font-size:12px;color:#999;padding:0 4px">&amp;</div>
+        <div class="slot-f${fHl}"><div class="avatar av-f">${f?initials(f.name):'?'}</div>
+          <div><div style="font-size:13px;color:#831843">${f?f.name:'?'}</div><div style="font-size:10px;color:#ec4899">Dame</div></div></div>
+      </div>`;
+    });
+    html+='</div></div>';
+  });
+  if(sitting.length>0){
+    html+=`<div class="card"><div style="font-size:12px;color:#666;margin-bottom:6px">Aussetzend</div><div>`;
+    sitting.forEach(id=>{const d=dancer(id);if(d)html+=`<span class="${chipCls(d.gender)}">${d.name}${d.skipNext?' (freiwillig)':''}</span>`;});
+    html+='</div></div>';
+  }
+  return html;
+}
+
+/* ══ TÄNZER-ANSICHT ═════════════════════════════════════════════════════ */
+function renderDancerView(){
+  const uid=S.currentUser?.id;const d=dancer(uid);
+  if(!d){document.getElementById('dancer-content').innerHTML='<div class="alert-err alert">Tänzer nicht gefunden.</div>';return;}
+  const skipC=S.dancers.filter(x=>x.present&&x.skipNext).length;
+  let mySquareIdx=-1,myPairIdx=-1,myPartnerId=null;
+  if(S.currentRound){S.currentRound.squares.forEach((sq,si)=>{sq.forEach(([mId,fId],pi)=>{
+    if(mId===uid){mySquareIdx=si;myPairIdx=pi;myPartnerId=fId;}
+    if(fId===uid){mySquareIdx=si;myPairIdx=pi;myPartnerId=mId;}
+  });});}
+  const isSittingNow=S.currentRound&&S.currentRound.sitting.includes(uid);
+
+  let html=`<div class="dancer-hero">
+    <div class="big-av ${avCls(d.gender)}">${initials(d.name)}</div>
+    <div style="font-size:18px;font-weight:700">${d.name}</div>
+    <div style="font-size:13px;color:#666;margin-top:4px">${gTag(d.gender)} &nbsp; ${d.present?'<span class="tag tag-ok">Anwesend</span>':'<span class="tag tag-muted">Abwesend</span>'}</div>
+    <div style="margin-top:8px;font-size:13px;color:#666">Bisher ausgesetzt: <strong>${d.sitCount}x</strong></div>
+  </div>`;
+
+  html+=`<div class="skip-box">
+    <div style="font-size:14px;font-weight:600;margin-bottom:6px">Nächste Runde aussetzen</div>
+    <div style="font-size:13px;color:#666;margin-bottom:10px">Möchtest du die nächste Runde pausieren?
+      <br><span style="font-size:12px">Aktuell ${skipC} Tänzer möchten aussetzen.</span></div>
+    <button class="btn ${d.skipNext?'btn-warn-active':'btn-warn'}" onclick="toggleSkip(${uid})">
+      ${d.skipNext?'✓ Aussetzen vorgemerkt — zurücknehmen':'Nächste Runde aussetzen'}
+    </button>
+    ${d.skipNext?`<div class="alert-warn" style="margin-top:10px;margin-bottom:0">Aussetzen ist vorgemerkt. Du kannst es jederzeit zurücknehmen.</div>`:''}
+  </div>`;
+
+  if(!S.currentRound){
+    html+=`<div class="alert-info alert">Noch keine Runde gestartet. Warte auf den Admin.</div>`;
+  }else if(isSittingNow){
+    html+=`<div class="alert-warn alert">Du sitzt in Runde ${S.currentRound.num} aus.${d.skipNext?' (Freiwillig)':' (Nächste Runde bist du wieder dabei!)'}</div>`;
+  }else if(mySquareIdx>=0){
+    const mySquare=S.currentRound.squares[mySquareIdx];
+    const partner=dancer(myPartnerId);
+    html+=`<div style="margin-bottom:0.5rem;font-size:14px;font-weight:600">Runde ${S.currentRound.num} — Deine Einteilung</div>
+    <div class="my-square-card">
+      <div style="padding:10px 14px;font-size:14px;font-weight:600;background:${SQBG[mySquareIdx%4]};color:${SQTC[mySquareIdx%4]}">Square ${mySquareIdx+1}</div>
+      <div style="padding:1rem;background:#fff">
+        <div style="font-size:12px;color:#666;margin-bottom:8px">Dein Partner / Deine Partnerin:</div>
+        <div class="${d.gender==='M'?'slot-f':'slot-m'}" style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:8px;margin-bottom:12px">
+          <div class="avatar ${partner?avCls(partner.gender):'av-b'}" style="width:38px;height:38px;font-size:14px;font-weight:700">${partner?initials(partner.name):'?'}</div>
+          <div><div style="font-size:16px;font-weight:600;color:${partner?.gender==='M'?'#1e3a8a':'#831843'}">${partner?partner.name:'?'}</div>
+            <div style="font-size:11px;color:#666">Paar ${myPairIdx+1}</div></div>
+        </div>
+        <div style="font-size:12px;color:#666;margin-bottom:8px">Alle Paare in Square ${mySquareIdx+1}:</div>
+        ${mySquare.map(([mId,fId],pi)=>{
+          const m=dancer(mId),f=dancer(fId);const isMe=mId===uid||fId===uid;
+          return `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;${isMe?'':'opacity:0.75'}">
+            <span style="font-size:11px;color:#888;width:50px">Paar ${pi+1}</span>
+            <span class="chip-m" style="${mId===uid?'border:2px solid #1d4ed8':''}">${m?m.name:'?'}</span>
+            <span style="font-size:11px;color:#888">&amp;</span>
+            <span class="chip-f" style="${fId===uid?'border:2px solid #9d174d':''}">${f?f.name:'?'}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+
+  if(S.rounds.length>0){
+    html+=`<div class="card"><div class="section-title">Meine letzten Runden</div>`;
+    [...S.rounds].reverse().slice(0,5).forEach(r=>{
+      let entry='';
+      if(r.sitting.includes(uid)){entry=`<span class="chip-sit">Ausgesetzt</span>`;}
+      else{r.squares.forEach((sq,si)=>{sq.forEach(([mId,fId],pi)=>{
+        if(mId===uid||fId===uid){const pid=mId===uid?fId:mId;const p=dancer(pid);
+          entry=`Square ${si+1}, Paar ${pi+1} · Partner: <span class="${p?.gender==='M'?'chip-m':'chip-f'}">${p?p.name:'?'}</span>`;}
+      });});}
+      html+=`<div class="stat-row"><div style="color:#888;min-width:65px;font-size:12px">Rnd. ${r.num}</div><div style="flex:1">${entry}</div></div>`;
+    });
+    html+='</div>';
+  }
+  document.getElementById('dancer-content').innerHTML=html;
+}
+
+function toggleSkip(id){const d=dancer(id);if(!d)return;d.skipNext=!d.skipNext;updateErrBadge();renderDancerView();}
+
+/* ══ ADMIN VIEWS ════════════════════════════════════════════════════════ */
+function renderDashboard(){
+  const p=present();const sq=maxSquares();const sqAll=maxSquaresAll();
+  const mC=p.filter(d=>d.gender==='M'||d.gender==='B').length;
+  const fC=p.filter(d=>d.gender==='F'||d.gender==='B').length;
+  const skipC=S.dancers.filter(d=>d.present&&d.skipNext).length;
+  let warn='';
+  if(sq===0&&p.length>0)warn=`<div class="alert-err alert">⚠ Es können keine vollständigen Squares gebildet werden! ${mC} Herren, ${fC} Damen verfügbar${skipC>0?`, ${skipC} setzen aus`:''}. Mindestens 4 Herren + 4 Damen müssen aktiv sein.</div>`;
+  else if(sqAll>sq)warn=`<div class="alert-warn alert">${skipC} Tänzer haben Aussetzen vorgemerkt. Möglich: ${sq} Squares (ohne Aussetzen wären es ${sqAll}).</div>`;
+  return `<div class="section-title">Dashboard</div>${warn}
+  <div class="grid-4">
+    <div class="metric-card"><div class="metric-label">Anwesend</div><div class="metric-value">${p.length}</div></div>
+    <div class="metric-card"><div class="metric-label">Herren</div><div class="metric-value" style="color:#1d4ed8">${mC}</div></div>
+    <div class="metric-card"><div class="metric-label">Damen</div><div class="metric-value" style="color:#9d174d">${fC}</div></div>
+    <div class="metric-card"><div class="metric-label">Squares mögl.</div><div class="metric-value" style="color:${sq===0?'#b91c1c':'#15803d'}">${sq}</div></div>
+    <div class="metric-card"><div class="metric-label">Runden gespielt</div><div class="metric-value">${S.rounds.length}</div></div>
+    <div class="metric-card"><div class="metric-label">Aktive Tänzer</div><div class="metric-value">${sq*8}</div></div>
+    <div class="metric-card"><div class="metric-label">Aussetzer vorgemerk.</div><div class="metric-value">${skipC}</div></div>
+    <div class="metric-card"><div class="metric-label">Tänzer gesamt</div><div class="metric-value">${S.dancers.length}</div></div>
+  </div>
+  <div class="card"><div class="row">
+    <button class="btn btn-primary" onclick="showTab('round')" ${sq===0?'disabled':''}>Neue Runde generieren</button>
+    <button class="btn" onclick="showTab('attendance')">Anwesenheit</button>
+    ${S.currentRound?'<button class="btn btn-success" onclick="showTab(\'live\')">Live-Anzeige</button>':''}
+  </div></div>`;
+}
+
+function renderDancers(){
+  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+    <div class="section-title" style="margin:0">Tänzerverwaltung</div>
+    <button class="btn btn-primary" onclick="openModal(null)">+ Tänzer hinzufügen</button>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+  <table class="table">
+  <thead><tr><th>Name</th><th>Rolle</th><th>Anwesend</th><th>Gesetzt</th><th>Skip</th><th>Aktion</th></tr></thead>
+  <tbody>${S.dancers.map(d=>`<tr>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar ${avCls(d.gender)}" style="width:26px;height:26px;font-size:10px;font-weight:700">${initials(d.name)}</div>${d.name}</div></td>
+    <td>${gTag(d.gender)}</td>
+    <td><span class="tag ${d.present?'tag-ok':'tag-muted'}">${d.present?'Ja':'Nein'}</span></td>
+    <td>${d.sitCount}x</td>
+    <td>${d.skipNext?'<span class="tag tag-warn">Aussetzen</span>':'—'}</td>
+    <td style="white-space:nowrap">
+      <button class="btn" style="font-size:11px;padding:4px 9px" onclick="openModal(${d.id})">Bearbeiten</button>
+      <button class="btn btn-danger" style="font-size:11px;padding:4px 9px;margin-left:4px" onclick="removeDancer(${d.id})">Entfernen</button>
+    </td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function renderAttendance(){
+  const p=present();const sq=maxSquares();
+  const mC=p.filter(d=>d.gender==='M'||d.gender==='B').length;
+  const fC=p.filter(d=>d.gender==='F'||d.gender==='B').length;
+  return `<div class="section-title">Anwesenheitsliste</div>
+  <div class="alert-info alert">${p.length} anwesend (${mC} Herren, ${fC} Damen) → ${sq} Squares möglich</div>
+  <div class="row" style="margin-bottom:1rem">
+    <button class="btn" onclick="allPresent()">Alle anwesend</button>
+    <button class="btn" onclick="allAbsent()">Alle abwesend</button>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+  <table class="table">
+  <thead><tr><th>Name</th><th>Rolle</th><th>Anwesend</th><th>Skip nächste Runde</th></tr></thead>
+  <tbody>${S.dancers.map(d=>`<tr>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar ${avCls(d.gender)}" style="width:22px;height:22px;font-size:9px;font-weight:700">${initials(d.name)}</div>${d.name}</div></td>
+    <td>${gTag(d.gender)}</td>
+    <td><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px">
+      <input type="checkbox" ${d.present?'checked':''} onchange="togglePresent(${d.id},this.checked)">
+      <span>${d.present?'Anwesend':'Abwesend'}</span></label></td>
+    <td><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px">
+      <input type="checkbox" ${d.skipNext?'checked':''} onchange="toggleSkipAdmin(${d.id},this.checked)">
+      <span>${d.skipNext?'Aussetzen':'—'}</span></label></td>
+  </tr>`).join('')}</tbody></table></div>`;
+}
+function allPresent(){S.dancers.forEach(d=>d.present=true);showTab('attendance');}
+function allAbsent(){S.dancers.forEach(d=>d.present=false);showTab('attendance');}
+function togglePresent(id,val){const d=dancer(id);if(d){d.present=val;updateErrBadge();}}
+function toggleSkipAdmin(id,val){const d=dancer(id);if(d){d.skipNext=val;updateErrBadge();}}
+
+function renderRoundGen(){
+  const sq=maxSquares();const sqAll=maxSquaresAll();
+  const p=present();
+  const mC=p.filter(d=>d.gender==='M'||d.gender==='B').length;
+  const fC=p.filter(d=>d.gender==='F'||d.gender==='B').length;
+  const skipC=S.dancers.filter(d=>d.present&&d.skipNext).length;
+  let warn='';
+  if(sq===0)warn=`<div class="alert-err alert">⚠ Keine vollständigen Squares möglich! ${mC} Herren und ${fC} Damen anwesend${skipC>0?` (davon ${skipC} mit Aussetzen-Wunsch)`:''}. Für einen Square werden mind. 4 Herren + 4 Damen benötigt.</div>`;
+  else if(skipC>0)warn=`<div class="alert-warn alert">${skipC} Tänzer setzen freiwillig aus → ${sq} Squares (max. ohne Aussetzen: ${sqAll}).</div>`;
+  return `<div class="section-title">Runde generieren</div>${warn}
+  <div class="grid-4">
+    <div class="metric-card"><div class="metric-label">Herren aktiv</div><div class="metric-value" style="color:#1d4ed8">${sq*4}</div></div>
+    <div class="metric-card"><div class="metric-label">Damen aktiv</div><div class="metric-value" style="color:#9d174d">${sq*4}</div></div>
+    <div class="metric-card"><div class="metric-label">Squares</div><div class="metric-value" style="color:${sq===0?'#b91c1c':'#15803d'}">${sq}</div></div>
+    <div class="metric-card"><div class="metric-label">Aussetzend</div><div class="metric-value">${mC+fC-sq*8}</div></div>
+  </div>
+  <div class="card"><div class="row" id="gen-btns">
+    <button class="btn btn-primary" ${sq===0?'disabled':''} onclick="doPreview()">Vorschau generieren</button>
+  </div></div>
+  <div id="preview-area"></div>`;
+}
+function doPreview(){
+  const res=generateRound();
+  if(!res){document.getElementById('preview-area').innerHTML='<div class="alert-err alert">⚠ Keine vollständigen Squares möglich. Bitte Anwesenheit oder Aussetzen-Markierungen prüfen.</div>';return;}
+  S.preview=res;
+  document.getElementById('preview-area').innerHTML=renderSquareCards(res.squares,res.sitting,'Vorschau');
+  document.getElementById('gen-btns').innerHTML=`
+    <button class="btn btn-primary" onclick="doPreview()">Neu würfeln</button>
+    <button class="btn btn-success" onclick="doConfirm()">Runde bestätigen</button>`;
+}
+function doConfirm(){
+  if(!S.preview)return;
+  confirmRound(S.preview);
+  document.getElementById('preview-area').innerHTML=
+    `<div class="alert-success alert">✓ Runde ${S.rounds.length} wurde gespeichert!</div>`+
+    renderSquareCards(S.currentRound.squares,S.currentRound.sitting,'Runde '+S.rounds.length);
+  document.getElementById('gen-btns').innerHTML=`
+    <button class="btn btn-primary" onclick="doPreview()">Neue Vorschau</button>
+    <button class="btn btn-success" onclick="showTab('live')">Live-Anzeige</button>`;
+}
+
+function renderLive(){
+  const sq=maxSquares();
+  const errNext=sq===0&&present().length>0?`<div class="alert-err alert">⚠ Für die nächste Runde können keine vollständigen Squares gebildet werden!</div>`:'';
+  if(!S.currentRound)return`<div class="alert-info alert">Noch keine Runde generiert.</div>${errNext}`;
+  const r=S.currentRound;
+  let html=`${errNext}<div class="live-display">
+  <div style="font-size:22px;font-weight:700;text-align:center;margin-bottom:4px">Runde ${r.num}</div>
+  <div style="font-size:13px;color:#666;text-align:center;margin-bottom:12px">${r.squares.length} Squares · ${r.time} Uhr</div>
+  <div style="display:flex;justify-content:center;gap:20px;margin-bottom:1.25rem">
+    <span style="display:flex;align-items:center;gap:6px;font-size:13px"><span class="dot-m"></span><span style="color:#1e3a8a;font-weight:500">Herren</span></span>
+    <span style="display:flex;align-items:center;gap:6px;font-size:13px"><span class="dot-f"></span><span style="color:#831843;font-weight:500">Damen</span></span>
+  </div><div class="live-grid">`;
+  r.squares.forEach((sq,i)=>{
+    html+=`<div class="live-square"><div style="padding:10px 14px;font-size:14px;font-weight:600;text-align:center;background:${SQBG[i%4]};color:${SQTC[i%4]}">Square ${i+1}</div><div class="live-sq-body">`;
+    sq.forEach(([mId,fId],pi)=>{
+      const m=dancer(mId),f=dancer(fId);
+      html+=`<div style="font-size:10px;color:#888;margin:4px 0 2px">Paar ${pi+1}</div>
+        <div class="live-pair"><div class="ldm"><div class="dot-m"></div>${m?m.name:'?'}</div>
+        <div class="ldf"><div class="dot-f"></div>${f?f.name:'?'}</div></div>`;
+    });
+    html+='</div></div>';
+  });
+  html+='</div>';
+  if(r.sitting.length>0){
+    html+=`<div style="margin-top:1rem;padding:12px 16px;background:rgba(255,255,255,0.6);border-radius:8px;border:1px solid #e0e0dc">
+      <div style="font-size:12px;color:#666;margin-bottom:6px">Aussetzend</div>`;
+    r.sitting.forEach(id=>{const d=dancer(id);if(d)html+=`<span class="${d.gender==='M'?'ldm':'ldf'}" style="display:inline-flex;margin:3px;border-radius:20px;padding:5px 12px"><span class="${d.gender==='M'?'dot-m':'dot-f'}" style="margin-right:6px"></span>${d.name}</span>`;});
+    html+='</div>';
+  }
+  html+='</div>';return html;
+}
+
+function renderHistory(){
+  if(!S.rounds.length)return'<div class="alert-info alert">Noch keine Runden gespielt.</div>';
+  let html='<div class="section-title">Runden-Historie</div>';
+  [...S.rounds].reverse().forEach(r=>{
+    html+=`<div class="history-round">
+      <div class="history-head"><span style="font-weight:500">Runde ${r.num}</span> <span style="color:#888;font-size:12px">${r.time} Uhr · ${r.squares.length} Squares · ${r.sitting.length} aussetzend ▾</span></div>
+      <div class="history-body">
+        ${r.squares.map((sq,i)=>`<div style="margin-bottom:10px">
+          <div style="font-size:12px;font-weight:600;color:#666;margin-bottom:4px">Square ${i+1}</div>
+          ${sq.map(([mId,fId])=>{const m=dancer(mId),f=dancer(fId);
+            return`<span class="chip-m">${m?m.name:mId}</span><span style="font-size:11px;color:#888;margin:0 2px">&amp;</span><span class="chip-f">${f?f.name:fId}</span> `;}).join('')}
+        </div>`).join('')}
+        <div><div style="font-size:11px;color:#888;margin-bottom:4px">Ausgesetzt</div>
+          ${r.sitting.map(id=>{const d=dancer(id);return d?`<span class="${chipCls(d.gender)}">${d.name}</span>`:''}).join('')}
+        </div></div></div>`;
+  });return html;
+}
+function bindHistory(){document.querySelectorAll('.history-head').forEach(h=>{h.onclick=function(){const b=this.nextElementSibling;b.style.display=b.style.display==='block'?'none':'block';};});}
+
+function renderStats(){
+  const maxSit=Math.max(...S.dancers.map(d=>d.sitCount),1);
+  let html='<div class="section-title">Statistik</div><div class="card"><div class="section-title">Aussetzen-Verteilung</div>';
+  [...S.dancers].sort((a,b)=>b.sitCount-a.sitCount).forEach(d=>{
+    html+=`<div class="stat-row"><div class="avatar ${avCls(d.gender)}" style="width:22px;height:22px;font-size:9px;font-weight:700">${initials(d.name)}</div>
+      <div style="flex:1">${d.name} ${gTag(d.gender)}</div>
+      <div style="width:100px"><div class="progress-bar"><div class="progress-fill" style="width:${Math.round(d.sitCount/maxSit*100)}%;background:${d.gender==='M'?'#3b82f6':'#ec4899'}"></div></div></div>
+      <div style="width:36px;text-align:right;font-size:12px;color:#888">${d.sitCount}x</div></div>`;
+  });
+  html+='</div>';
+  const pairs=[];
+  S.dancers.forEach(d=>{Object.entries(d.partners).forEach(([pid,cnt])=>{const o=dancer(parseInt(pid));if(o&&o.id>d.id)pairs.push({a:d,b:o,cnt});});});
+  pairs.sort((a,b)=>b.cnt-a.cnt);
+  html+='<div class="card"><div class="section-title">Häufigste Tanzpaare</div>';
+  if(!pairs.length)html+='<div style="font-size:13px;color:#666">Noch keine Daten</div>';
+  else{const maxP=pairs[0].cnt;pairs.slice(0,12).forEach(p=>{
+    html+=`<div class="stat-row"><div class="avatar av-m" style="width:20px;height:20px;font-size:9px;font-weight:700">${initials(p.a.name)}</div>
+      <div style="flex:1;font-size:13px">${p.a.name} &amp; ${p.b.name}</div>
+      <div class="avatar av-f" style="width:20px;height:20px;font-size:9px;font-weight:700">${initials(p.b.name)}</div>
+      <div style="width:80px;margin-left:8px"><div class="progress-bar"><div class="progress-fill" style="width:${Math.round(p.cnt/maxP*100)}%;background:#15803d"></div></div></div>
+      <div style="width:32px;text-align:right;font-size:12px;color:#888">${p.cnt}x</div></div>`;
+  });}
+  html+='</div>';return html;
+}
+
+/* ══ MODAL ══════════════════════════════════════════════════════════════ */
+let _editId=null,_selGender='M';
+function openModal(id){
+  _editId=id;const d=id?dancer(id):null;_selGender=d?d.gender:'M';
+  const el=document.getElementById('modal');el.style.display='flex';
+  el.innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+      <div style="font-size:16px;font-weight:700;margin-bottom:1rem">${id?'Tänzer bearbeiten':'Neuen Tänzer anlegen'}</div>
+      <div style="margin-bottom:1rem"><label style="font-size:12px;color:#666;display:block;margin-bottom:4px">Name</label>
+        <input class="input" id="m-name" value="${d?d.name:''}" placeholder="Name eingeben"></div>
+      <div style="margin-bottom:1rem">
+        <label style="font-size:12px;color:#666;display:block;margin-bottom:6px">Geschlecht / Rolle</label>
+        <div style="display:flex;gap:6px">
+          <button class="gbtn ${_selGender==='M'?'sel-m':''}" id="gbtn-M" onclick="selG('M')">Herr</button>
+          <button class="gbtn ${_selGender==='F'?'sel-f':''}" id="gbtn-F" onclick="selG('F')">Dame</button>
+          <button class="gbtn ${_selGender==='B'?'sel-b':''}" id="gbtn-B" onclick="selG('B')">Flexibel</button>
+        </div>
+        <div style="font-size:11px;color:#888;margin-top:6px">„Flexibel" = kann als Herr oder Dame eingeteilt werden</div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:1rem">
+        <button class="btn" onclick="closeModal()">Abbrechen</button>
+        <button class="btn btn-primary" onclick="saveDancer()">Speichern</button>
+      </div>
+    </div></div>`;
+}
+function selG(g){_selGender=g;['M','F','B'].forEach(x=>{const b=document.getElementById('gbtn-'+x);if(b)b.className='gbtn'+(x===g?' sel-'+g.toLowerCase():'');});}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function saveDancer(){
+  const name=document.getElementById('m-name').value.trim();
+  if(!name){alert('Name darf nicht leer sein.');return;}
+  if(_editId){const d=dancer(_editId);d.name=name;d.gender=_selGender;}
+  else{const id=S.dancers.length>0?Math.max(...S.dancers.map(d=>d.id))+1:1;
+    S.dancers.push({id,name,gender:_selGender,present:true,sitCount:0,partners:{},squareMates:{},skipNext:false});}
+  closeModal();showTab('dancers');
+}
+function removeDancer(id){if(!confirm('Tänzer wirklich entfernen?'))return;S.dancers=S.dancers.filter(d=>d.id!==id);showTab('dancers');}
+</script>
+</body>
+</html>
